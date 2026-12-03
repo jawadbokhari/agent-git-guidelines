@@ -1,7 +1,7 @@
 ---
 title: Git guidelines for teams of AI agents and humans
 created: 2026-09-19
-updated: 2026-10-02
+updated: 2026-12-03
 tags:
   - ai
   - guideline
@@ -11,7 +11,7 @@ source: First written 2026-09-19 (v1), revised 2026-09-25 (v2), accepted 2026-10
 
 # Git guidelines for teams of AI agents and humans
 
-**Status:** v3.1 proposed 2026-10-24: L6 lets an agent merge after a human host approval ([section 22](#22-changes)). v3 accepted 2026-10-02: adds [section 14](#14-work-items-and-multi-agent-coordination) on work items and multi-agent coordination. All open decisions settled (D8 decided 2026-10-02). v2 accepted 2026-10-01 (v2 draft: 2026-09-25, v1: 2026-09-19). Vendor-neutral: it names capabilities, not products.
+**Status:** v3.2 accepted 2026-12-03: adds O6 on auto-commit allowlists ([section 22](#22-changes)). v3.1 proposed 2026-10-24: L6 lets an agent merge after a human host approval ([section 22](#22-changes)). v3 accepted 2026-10-02: adds [section 14](#14-work-items-and-multi-agent-coordination) on work items and multi-agent coordination. All open decisions settled (D8 decided 2026-10-02). v2 accepted 2026-10-01 (v2 draft: 2026-09-25, v1: 2026-09-19). Vendor-neutral: it names capabilities, not products.
 **Evidence:** every rule ID below maps to its sources in [`agent-git-guidelines-research.md`](./agent-git-guidelines-research.md#rule-to-source-map).
 **Practice guide:** templates, tested commands, configuration and host settings are in [`agent-git-playbook.md`](./agent-git-playbook.md). That guide names products. This document does not.
 **Keywords:** MUST, MUST NOT, SHOULD, SHOULD NOT and MAY follow RFC 2119 and RFC 8174. A MUST is achievable today with common Git hosting and agent tooling. A SHOULD may be skipped only with a recorded reason.
@@ -315,6 +315,7 @@ A solo repository has one human maintainer: a dotfiles repository, a notes vault
 - **O3.** An auto-commit or auto-sync hook (for example one that commits when a session ends) MUST stage tracked files or an explicit allowlist, never everything. It MUST run the secret check ([V3](#11-validation-and-guardrails)) before the commit. It MUST skip while a rebase, merge or cherry-pick is in progress, on a detached HEAD, and with unresolved conflicts. It MUST NOT force-push. It SHOULD mark its commits as automatic in the message, so they can be squashed later, and SHOULD push only to a private remote that only the owner writes to. The playbook links a tested reference script.
 - **O4.** A repository with personal, financial or client data MUST have a private remote. Agents MUST NOT change its visibility ([I3](#3-identity-access-and-secrets)). Files that hold credentials do not belong in the repository at all ([I5](#3-identity-access-and-secrets)).
 - **O5.** A repository in the home directory MUST use an allowlist ignore file (ignore everything, then list what is tracked), so that `git add -A` cannot sweep in credentials or unrelated projects. Its guardrails follow [V5](#11-validation-and-guardrails).
+- **O6.** In any repository where an auto-commit hook runs, the allowlist for new files ([O3](#19-solo-and-personal-repositories)) MUST match what the repository holds. A notes repository (nearly all documents) lists its document folders. A mixed repository (documents plus code that runs) lists only its document folders. A code repository has no allowlist, so a person or agent adds each new file deliberately. When the type is unclear, treat it as notes: list its document folders only. The allowlist MUST NOT name the repository root (`.`) or a pattern that matches everything. In a repository shared with others, the allowlist file SHOULD stay local and untracked. Before a push to a public remote, the unpushed commits MUST be reviewed, including the automatic ones.
 
 ## 20. Measuring and maintaining
 
@@ -339,6 +340,15 @@ Rows marked decided are settled. The others need a decision from the owner. Each
 | D8 (decided) | The default claim lease (K7): how long a claim lasts without a push or renewal before it counts as expired | Decided 2026-10-02: one working day. A repository MAY set its own in its contribution guide |
 
 ## 22. Changes
+
+### v3.2 (accepted, 2026-12-03)
+
+Rule IDs are unchanged. O6 is new.
+
+| Kind | What changed |
+|---|---|
+| New rules | O6 (which new files an auto-commit hook may add, by repository type: notes, mixed or code) |
+| Why | O3 required an allowlist but did not say what belongs in it. Some repositories listed `.`, which allows everything, and some notes repositories had no list, so new notes stayed uncommitted |
 
 ### v3.1 (proposed, 2026-10-24)
 

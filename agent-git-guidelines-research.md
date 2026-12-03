@@ -244,7 +244,7 @@ Rules marked *judgement* have no primary source. They come from combining the ev
 | E5 | S56, S60, S61, S119, S120, T2 |
 | E6 | S90 |
 | E7 | S56 |
-| O1 to O5 | *judgement* |
+| O1 to O6 | *judgement* |
 | K1 to K9 | *judgement*, built on W2 and S1 to S4. K7's claim mechanism: `tests/verify-git-commands.sh` (checks m) |
 | G1 to G12 | *judgement*, built on W1, W3, W7, H5, H7 and U1. G3's naming rule and G5's conflict test: `tests/verify-git-commands.sh` (checks n and o) |
 | M1 | S50, S109 |
