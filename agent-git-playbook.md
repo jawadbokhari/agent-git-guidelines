@@ -14,7 +14,7 @@ source: Companion to agent-git-guidelines.md v2, written 2026-09-25. Section 13 
 
 **Status:** informative companion to [`agent-git-guidelines.md`](./agent-git-guidelines.md) v3, accepted 2026-10-02 (section 13 is new). It has no rules of its own. Each item names the rule it serves.
 **Names products:** unlike the guideline, this playbook names products and settings. They change often. Each product fact says when it was checked. Re-check before relying on it.
-**Tested:** every Git behavior this playbook relies on ran in throwaway repositories on Git 2.55.0 ([`tests/verify-git-commands.sh`](./tests/verify-git-commands.sh): 69 of 69 checks passed on 2026-09-25, 78 of 78 on 2026-10-02 after the section 13 checks were added, and 89 of 89 the same day after the provenance check example was added). Plain commands with no special behavior, such as `git push -u`, were not tested. Results and their limits are in the research note, [section 7](./agent-git-guidelines-research.md#7-tests-run-for-v2).
+**Tested:** every Git behavior this playbook relies on ran in throwaway repositories on Git 2.55.0 ([`tests/verify-git-commands.sh`](./tests/verify-git-commands.sh): 69 of 69 checks passed on 2026-09-25, 78 of 78 on 2026-10-02 after the section 13 checks were added, 89 of 89 the same day after the provenance check example was added, and 99 of 99 on 2026-12-03 on Git 2.55.0 after the O6 checks were added). Plain commands with no special behavior, such as `git push -u`, were not tested. Results and their limits are in the research note, [section 7](./agent-git-guidelines-research.md#7-tests-run-for-v2).
 **Blank tables** (sections 4 and 12) are for a person to fill in. Do not pre-fill them.
 
 ## 1. Session start and finish
@@ -201,7 +201,7 @@ exit 0
 
 Install with a bootstrap script the operator runs, for example `git config core.hooksPath .githooks`. An agent does not change the hooks path (H6).
 
-**Auto-commit at session end (O3).** A reference script that meets O3 is [`examples/auto-commit.sh`](./examples/auto-commit.sh). It stages tracked changes, and new files only under the paths listed in `.auto-commit-paths`. It skips during a rebase, merge, cherry-pick or revert, on a detached HEAD, in a repository with no commits, with unresolved conflicts, and when the repository requires signed commits. It looks for secrets before it stages anything, so a hit leaves the index as it was and writes a log line. It marks the commit `auto:`, adds the `Assisted-by` trailer, never pushes, and honors a `.no-auto-commit` file. Seventeen checks cover it. The secret patterns are a floor, not a scanner, so add your own.
+**Auto-commit at session end (O3).** A reference script that meets O3 is [`examples/auto-commit.sh`](./examples/auto-commit.sh). It stages tracked changes, and new files only under the paths listed in `.auto-commit-paths`. It ignores an entry that matches everything, such as `.` (O6). It skips during a rebase, merge, cherry-pick or revert, on a detached HEAD, in a repository with no commits, with unresolved conflicts, and when the repository requires signed commits. It looks for secrets before it stages anything, so a hit leaves the index as it was and writes a log line. It marks the commit `auto:`, adds the `Assisted-by` trailer, never pushes, and honors a `.no-auto-commit` file. Twenty-seven checks cover it. The secret patterns are a floor, not a scanner, so add your own.
 
 ## 8. Squash merges and trailers
 

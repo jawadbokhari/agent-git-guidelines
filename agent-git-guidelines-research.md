@@ -157,7 +157,7 @@ The v1 guideline was strong on security and governance and thin on how people an
 | `safe.bareRepository=explicit` refuses implicit discovery, and `--git-dir` still works | 2 |
 | `blame --ignore-revs-file` skips a reformat commit | 2 |
 | `cherry-pick -x` records the source commit | 1 |
-| The reference auto-commit script ([`examples/auto-commit.sh`](./examples/auto-commit.sh), rule O3): commits a tracked change with the `auto:` prefix and the trailer, never pushes, leaves untracked files alone, commits allowlisted new files, blocks a secret pattern before staging and leaves the index as it was, logs the block, does not mistake hyphenated prose for a key, skips during a rebase, on a detached HEAD, in an empty repository, with signing required and with an opt-out file, and ignores a nested repository. The same checks also passed against the real hook it was adapted into | 17 |
+| The reference auto-commit script ([`examples/auto-commit.sh`](./examples/auto-commit.sh), rule O3): commits a tracked change with the `auto:` prefix and the trailer, never pushes, leaves untracked files alone, commits allowlisted new files, ignores an allowlist entry that matches everything (O6, ten checks added 2026-12-03), blocks a secret pattern before staging and leaves the index as it was, logs the block, does not mistake hyphenated prose for a key, skips during a rebase, on a detached HEAD, in an empty repository, with signing required and with an opt-out file, and ignores a nested repository. The first 17 checks also passed against the real hook it was adapted into | 27 |
 
 Limits: one Git version and one operating system. No Windows or Linux run. No live host. No agent tool was driven. The tests establish what Git does, not what any agent will do.
 

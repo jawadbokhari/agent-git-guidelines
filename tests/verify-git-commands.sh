@@ -260,6 +260,17 @@ check "untracked file outside the allowlist is not committed" '! git ls-files --
 echo "notes/" > .auto-commit-paths; git add .auto-commit-paths; git commit -qm "allowlist"; echo fresh > notes/new-note.txt; "$EX"
 check "new file under an allowlisted path is committed" 'git ls-files --error-unmatch notes/new-note.txt >/dev/null 2>&1'
 
+# c2. an entry that matches everything is ignored, and the other entries still work (rule O6)
+cp .auto-commit-paths "$ROOT/allowlist.bak"
+for everything in '.' './' '*' ':/' ':(glob)**'; do
+  printf '%s\nnotes/\n' "$everything" > .auto-commit-paths; git commit -qam "allowlist: everything"
+  echo stray > stray-everything.txt; echo "$everything" > notes/beside.txt; "$EX" 2>/dev/null
+  check "allowlist entry '$everything' does not add files outside the other entries" '! git ls-files --error-unmatch stray-everything.txt >/dev/null 2>&1'
+  check "a valid entry beside '$everything' still works" '[ "$(git show HEAD:notes/beside.txt 2>/dev/null)" = "$everything" ]'
+  rm -f stray-everything.txt
+done
+cp "$ROOT/allowlist.bak" .auto-commit-paths; git commit -qam "allowlist restored"
+
 # d. a secret blocks the commit before anything is staged
 export AUTO_COMMIT_LOG="$ROOT/auto-commit-blocked.log"
 git add tracked.txt 2>/dev/null; echo unrelated > unrelated-staged.txt; git add unrelated-staged.txt

@@ -32,7 +32,13 @@ git rev-parse -q --verify HEAD >/dev/null || exit 0
 allowed_paths() {
   [ -f .auto-commit-paths ] || return 0
   while IFS= read -r path; do
-    case "$path" in ''|'#'*) continue ;; esac
+    case "$path" in
+      ''|'#'*) continue ;;
+      # Rule O6: an entry that matches the whole repository is ignored
+      .|./|/|:|:/|'*'|'**'|'**/*'|'./*'|':(top)'|':(glob)**'|':(glob)**/*')
+        echo "auto-commit: ignored '$path' in .auto-commit-paths, it matches everything (rule O6)" >&2
+        continue ;;
+    esac
     printf '%s\n' "$path"
   done < .auto-commit-paths
 }
