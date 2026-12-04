@@ -11,7 +11,7 @@ source: First written 2026-09-19 (v1), revised 2026-09-25 (v2), accepted 2026-10
 
 # Git guidelines for teams of AI agents and humans
 
-**Status:** v3.2 accepted 2026-12-03: adds O6 on auto-commit allowlists ([section 22](#22-changes)). v3.1 proposed 2026-10-24: L6 lets an agent merge after a human host approval ([section 22](#22-changes)). v3 accepted 2026-10-02: adds [section 14](#14-work-items-and-multi-agent-coordination) on work items and multi-agent coordination. All open decisions settled (D8 decided 2026-10-02). v2 accepted 2026-10-01 (v2 draft: 2026-09-25, v1: 2026-09-19). Vendor-neutral: it names capabilities, not products.
+**Status:** v3.3 accepted 2026-12-04: rule 1, W1 and Q1 say a session reuses one workspace and batches small related changes into the open PR ([section 22](#22-changes)). v3.2 accepted 2026-12-03: adds O6 on auto-commit allowlists ([section 22](#22-changes)). v3.1 proposed 2026-10-24: L6 lets an agent merge after a human host approval ([section 22](#22-changes)). v3 accepted 2026-10-02: adds [section 14](#14-work-items-and-multi-agent-coordination) on work items and multi-agent coordination. All open decisions settled (D8 decided 2026-10-02). v2 accepted 2026-10-01 (v2 draft: 2026-09-25, v1: 2026-09-19). Vendor-neutral: it names capabilities, not products.
 **Evidence:** every rule ID below maps to its sources in [`agent-git-guidelines-research.md`](./agent-git-guidelines-research.md#rule-to-source-map).
 **Practice guide:** templates, tested commands, configuration and host settings are in [`agent-git-playbook.md`](./agent-git-playbook.md). That guide names products. This document does not.
 **Keywords:** MUST, MUST NOT, SHOULD, SHOULD NOT and MAY follow RFC 2119 and RFC 8174. A MUST is achievable today with common Git hosting and agent tooling. A SHOULD may be skipped only with a recorded reason.
@@ -21,7 +21,7 @@ source: First written 2026-09-19 (v1), revised 2026-09-25 (v2), accepted 2026-10
 
 ## 0. The rules at a glance
 
-1. One task, one branch, one isolated workspace. Never share a working directory with another session. ([W1](#4-workspaces-and-concurrency))
+1. One session, one isolated workspace; one task, one branch. Never share a working directory with another session. ([W1](#4-workspaces-and-concurrency))
 2. Agents never push to the default branch of a code repository and never approve their own change. They merge one only after a human has approved it on the host. ([L1, L3, L6](#9-landing-changes))
 3. Anything that must always hold is enforced by the Git host or CI, not by an instruction file. ([V1](#11-validation-and-guardrails))
 4. Agents get the least access the task needs: scoped, short-lived credentials, with no rights over settings, protection or their own permissions. ([I2, I3](#3-identity-access-and-secrets))
@@ -98,7 +98,7 @@ Agents carry no accountability. Every agent action MUST trace to a named human.
 
 ## 4. Workspaces and concurrency
 
-- **W1.** Each session MUST work in its own workspace, created before the first write. Sessions MUST NOT share a working directory. A worktree isolates files only. It shares `.git`, all refs (including the stash), hooks and often the tool's saved approvals with the main checkout, so it is not a security sandbox. Git refuses by default to check out one branch in two worktrees. Do not override that.
+- **W1.** Each session MUST work in its own workspace, created before the first write. Sessions MUST NOT share a working directory. A session SHOULD reuse its workspace for its next task: once the previous branch is pushed, it cuts a new branch from the default branch in the same workspace (`git switch -c <branch> origin/<default>`). Opening a workspace per task or per turn leaves clutter to clean up. A session opens a second workspace only for work that runs at the same time, such as parallel subagents. A worktree isolates files only. It shares `.git`, all refs (including the stash), hooks and often the tool's saved approvals with the main checkout, so it is not a security sandbox. Git refuses by default to check out one branch in two worktrees. Do not override that.
 - **W2.** Each task SHOULD have exactly one branch and one owner at a time. Before starting, the agent SHOULD claim the task in a place where two simultaneous claims cannot both succeed (a branch or lock file created on the shared remote only if it does not exist yet, or a tracker that enforces a single holder; a plain assignment on most hosts is not enough), and check for open or in-progress work on the same thing. If another person or agent holds it, the agent MUST stop and tell the operator. Claims expire and are renewed as [K7](#14-work-items-and-multi-agent-coordination) describes.
 - **W3.** When several agents work in parallel, the dispatcher SHOULD give them non-overlapping files or modules. Conflict rates rise sharply when different agent tools touch the same repository.
 - **W4.** Branches SHOULD land within days, not weeks. The agent SHOULD update from the default branch before opening a PR and again before landing.
@@ -152,7 +152,7 @@ These rules apply to people and agents alike.
 
 ## 8. Pull requests and review
 
-- **Q1.** A PR SHOULD be one self-contained change that a reviewer can read in one sitting. Refactoring goes in a separate PR from a feature or a fix. A repository MAY state a size budget in its contribution guide ([D1](#21-open-decisions)). This guideline sets and enforces no number. Work too large to read in one sitting is split ([B4](#7-branching-merging-and-releases)).
+- **Q1.** A PR SHOULD be one self-contained change that a reviewer can read in one sitting. Refactoring goes in a separate PR from a feature or a fix. Small related changes made in one session (for example, follow-up wording on the same topic) SHOULD go on the open PR rather than into new PRs, so the reviewer reviews them once. A repository MAY state a size budget in its contribution guide ([D1](#21-open-decisions)). This guideline sets and enforces no number. Work too large to read in one sitting is split ([B4](#7-branching-merging-and-releases)).
 - **Q2.** The PR description MUST say what changed, why, how it was verified, what could go wrong and how to roll it back, and what the author did not do. It MUST say which parts an agent drafted, and link the work item. A template in the repository makes this the default. An agent that pushes more commits to a branch with an open PR updates its title and description to cover the whole branch in the same step, without asking.
 - **Q3.** A change MUST come with evidence that it works: an automated test that fails without the change, and a note of what the author saw when they ran it. Tests an agent wrote for its own change are not independent validation ([V3](#11-validation-and-guardrails)).
 - **Q4.** The human who requests review MUST have read the whole diff and MUST be able to explain it in their own words. A change its operator cannot explain is not ready for review.
@@ -340,6 +340,15 @@ Rows marked decided are settled. The others need a decision from the owner. Each
 | D8 (decided) | The default claim lease (K7): how long a claim lasts without a push or renewal before it counts as expired | Decided 2026-10-02: one working day. A repository MAY set its own in its contribution guide |
 
 ## 22. Changes
+
+### v3.3 (accepted, 2026-12-04)
+
+Rule IDs are unchanged.
+
+| Kind | What changed |
+|---|---|
+| Clarified | Rule 1 reads "one session, one isolated workspace; one task, one branch". W1: a session reuses its workspace for its next task and opens a second only for concurrent work. Q1: small related changes from one session go on the open PR |
+| Why | "One task, one branch, one isolated workspace" read as a new workspace per task, so an agent opened a worktree and an MR for every small follow-up in one session |
 
 ### v3.2 (accepted, 2026-12-03)
 
