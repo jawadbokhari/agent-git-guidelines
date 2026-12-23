@@ -2,7 +2,7 @@
 
 Git guidelines for teams where AI coding agents and humans work in the same repositories. Vendor-neutral rules, a practice playbook that names products, and the research behind every rule.
 
-**Version:** 3, accepted 2026-10-02 (v2 accepted 2026-10-01). Version 3 adds work items and multi-agent coordination (section 14).
+**Version:** 3.4, accepted 2026-12-23. It adds risk labels and the conditions for landing routine changes without an approval (section 9). Version 3 added work items and multi-agent coordination (section 14).
 
 | File | What it is |
 |---|---|
@@ -21,7 +21,7 @@ Link the policy from the repository's contribution guide or agent instruction fi
 
 ```markdown
 ## Git policy
-This repository follows the [agent Git guidelines](https://github.com/jawadbokhari/agent-git-guidelines/blob/main/agent-git-guidelines.md) v2.
+This repository follows the [agent Git guidelines](https://github.com/jawadbokhari/agent-git-guidelines/blob/main/agent-git-guidelines.md) v3.4.
 Exceptions: <rule>: <reason>.
 ```
 
