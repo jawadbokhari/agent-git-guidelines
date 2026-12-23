@@ -208,9 +208,12 @@ Rules marked *judgement* have no primary source. They come from combining the ev
 | Q7 | S77, S93, S114, S115 |
 | Q8 | S52 |
 | Q9 | S50, S74, S96, S98 |
-| Q10 | S114 |
+| Q10 | S114, S125, S126 |
+| Q11 | *judgement* |
 | L1 to L5 | S03, S06, S12, S13, S17, S38, S89, S113 |
 | L6 | *judgement* |
+| L7 | S124 to S126, S128, S132, *judgement* on the two values and the signals |
+| L8 | S03, S06, S13, S124, S127 to S131, *judgement* on the conditions and stages |
 | P1 | S19, S20, S21, S22, S23, S34, S76, S79, S81, S82, S83, S114 |
 | P2 | S46, S47, S54, S79 |
 | P3 | S33, S81, S82, S83 |
@@ -253,7 +256,7 @@ Rules marked *judgement* have no primary source. They come from combining the ev
 
 ## Source list
 
-Access date for all sources: first pass 2026-09-19 (S01 to S47), second pass 2026-09-25 (S48 to S123). Marks for S01 to S47: **V** independently re-checked against the source, **C** cited from a fetched primary source but not re-checked, **2nd** secondary summary, **?** uncertain or conflicting. Marks for S48 onward: **F** fetched from the primary source, **R** read as a raw file, **2nd** secondary, **T** own test. See Method for what F and R do and do not mean.
+Access date for all sources: first pass 2026-09-19 (S01 to S47), second pass 2026-09-25 (S48 to S123). Marks for S01 to S47: **V** independently re-checked against the source, **C** cited from a fetched primary source but not re-checked, **2nd** secondary summary, **?** uncertain or conflicting. Marks for S48 onward: **F** fetched from the primary source, **R** read as a raw file, **2nd** secondary, **T** own test. See Method for what F and R do and do not mean. S124 to S132 were fetched on 2026-12-23.
 
 | ID | Source | Type | Status |
 |---|---|---|---|
@@ -380,5 +383,14 @@ Access date for all sources: first pass 2026-09-19 (S01 to S47), second pass 202
 | S121 | [Jujutsu: operation log](https://docs.jj-vcs.dev/latest/operation-log/) | Tool doc | F |
 | S122 | [GitHub: about stacked pull requests](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs) (public preview, changelog 2026-07-30) | Vendor doc | F |
 | S123 | Git configuration documents, [raw files](https://github.com/git/git/tree/master/Documentation/config): `transfer`, `merge`, `pull`, `rebase`, `push`, `help` | Tool doc | R |
+| S124 | [arXiv 2605.30208: RADAR, automating low-risk code review at Meta](https://arxiv.org/abs/2605.30208). Abstract only | Academic | F |
+| S125 | [arXiv 2606.13757: SEVRA-BENCH, social engineering of review agents](https://arxiv.org/abs/2606.13757). Abstract only | Academic | F |
+| S126 | [arXiv 2603.18740: manipulating automated code review via bias injection](https://arxiv.org/abs/2603.18740). Abstract only | Academic | F |
+| S127 | [arXiv 2606.09935: GitInject, prompt injection in AI-powered CI/CD](https://arxiv.org/abs/2606.09935). Abstract only | Academic | F |
+| S128 | [arXiv 2608.02693: PRWeaver, code auditors against long-horizon malicious PRs](https://arxiv.org/abs/2608.02693). Abstract only | Academic | F |
+| S129 | [GitHub: troubleshooting required status checks](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/collaborating-on-repositories-with-code-quality-features/troubleshooting-required-status-checks) | Vendor doc | F |
+| S130 | [GitLab: merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/) | Vendor doc | F |
+| S131 | GitLab: [merge request pipelines](https://docs.gitlab.com/ci/pipelines/merge_request_pipelines/) and [pipeline settings](https://docs.gitlab.com/ci/pipelines/settings/) | Vendor doc | F |
+| S132 | [arXiv 2511.00340: CLAUSE, models auditing altered contracts](https://arxiv.org/abs/2511.00340). Abstract only | Academic | F |
 | T1 | Squash and trailers test, 2026-09-25, Git 2.55.0 | Own test | T |
 | T2 | [`tests/verify-git-commands.sh`](./tests/verify-git-commands.sh), 69 checks, 2026-09-25, Git 2.55.0 | Own test | T |
