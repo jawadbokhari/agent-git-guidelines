@@ -1,7 +1,7 @@
 ---
 title: Git guidelines for teams of AI agents and humans
 created: 2026-09-19
-updated: 2026-12-03
+updated: 2026-12-23
 tags:
   - ai
   - guideline
@@ -11,7 +11,7 @@ source: First written 2026-09-19 (v1), revised 2026-09-25 (v2), accepted 2026-10
 
 # Git guidelines for teams of AI agents and humans
 
-**Status:** v3.3 accepted 2026-12-04: rule 1, W1 and Q1 say a session reuses one workspace and batches small related changes into the open PR ([section 22](#22-changes)). v3.2 accepted 2026-12-03: adds O6 on auto-commit allowlists ([section 22](#22-changes)). v3.1 proposed 2026-10-24: L6 lets an agent merge after a human host approval ([section 22](#22-changes)). v3 accepted 2026-10-02: adds [section 14](#14-work-items-and-multi-agent-coordination) on work items and multi-agent coordination. All open decisions settled (D8 decided 2026-10-02). v2 accepted 2026-10-01 (v2 draft: 2026-09-25, v1: 2026-09-19). Vendor-neutral: it names capabilities, not products.
+**Status:** v3.4 proposed 2026-12-23: risk labels (L7), landing routine changes without an approval (L8), one shared PR for small fixes (Q11), changes of meaning agreed first (K2) ([section 22](#22-changes)). v3.3 accepted 2026-12-04: rule 1, W1 and Q1 say a session reuses one workspace and batches small related changes into the open PR ([section 22](#22-changes)). v3.2 accepted 2026-12-03: adds O6 on auto-commit allowlists ([section 22](#22-changes)). v3.1 proposed 2026-10-24: L6 lets an agent merge after a human host approval ([section 22](#22-changes)). v3 accepted 2026-10-02: adds [section 14](#14-work-items-and-multi-agent-coordination) on work items and multi-agent coordination. All open decisions settled (D8 decided 2026-10-02). v2 accepted 2026-10-01 (v2 draft: 2026-09-25, v1: 2026-09-19). Vendor-neutral: it names capabilities, not products.
 **Evidence:** every rule ID below maps to its sources in [`agent-git-guidelines-research.md`](./agent-git-guidelines-research.md#rule-to-source-map).
 **Practice guide:** templates, tested commands, configuration and host settings are in [`agent-git-playbook.md`](./agent-git-playbook.md). That guide names products. This document does not.
 **Keywords:** MUST, MUST NOT, SHOULD, SHOULD NOT and MAY follow RFC 2119 and RFC 8174. A MUST is achievable today with common Git hosting and agent tooling. A SHOULD may be skipped only with a recorded reason.
@@ -22,7 +22,7 @@ source: First written 2026-09-19 (v1), revised 2026-09-25 (v2), accepted 2026-10
 ## 0. The rules at a glance
 
 1. One session, one isolated workspace; one task, one branch. Never share a working directory with another session. ([W1](#4-workspaces-and-concurrency))
-2. Agents never push to the default branch of a code repository and never approve their own change. They merge one only after a human has approved it on the host. ([L1, L3, L6](#9-landing-changes))
+2. Agents never push to the default branch of a code repository and never approve a change, their own or another's. They merge their own only after a human has approved it on the host. Only the repository's owner can allow routine changes to land without an approval. ([L1, L3, L6, L8](#9-landing-changes))
 3. Anything that must always hold is enforced by the Git host or CI, not by an instruction file. ([V1](#11-validation-and-guardrails))
 4. Agents get the least access the task needs: scoped, short-lived credentials, with no rights over settings, protection or their own permissions. ([I2, I3](#3-identity-access-and-secrets))
 5. Secrets never enter a commit, a message, a prompt, a log, a transcript or a work item. If one is exposed, rotate it. ([I5](#3-identity-access-and-secrets), [R1](#15-incident-response))
@@ -31,11 +31,12 @@ source: First written 2026-09-19 (v1), revised 2026-09-25 (v2), accepted 2026-10
 8. Every agent commit carries an `Assisted-by:` trailer, and it is still a trailer after the merge. Only a human adds `Signed-off-by:`. `Co-authored-by:` is for humans. ([P1, P2](#10-attribution-and-provenance), [B2](#7-branching-merging-and-releases))
 9. Changes to protected paths (agent instructions and settings, CI, code owners, auth, dependency manifests) need approval from a human code owner. ([L2](#9-landing-changes))
 10. Every session ends with its work landed or handed off as a tracked item. Nothing lives only in a transcript. ([S3](#13-session-lifecycle-and-handoff))
-11. Keep changes small: one logical change per commit, one self-contained change per pull request, branches that land within days. ([C1](#5-history-and-commit-quality), [Q1](#8-pull-requests-and-review), [W4](#4-workspaces-and-concurrency))
+11. Keep changes small: one logical change per commit, one self-contained change per pull request, branches that land within days. Follow-ups go on the open PR, and small fixes that change no meaning share one. ([C1](#5-history-and-commit-quality), [Q1, Q11](#8-pull-requests-and-review), [W4](#4-workspaces-and-concurrency))
 12. A human understands a change and has seen it work before asking anyone else to review it. ([Q3, Q4](#8-pull-requests-and-review))
 13. Before contributing to a repository you do not own, read its AI policy. An agent never posts there on its own. ([X1, X2](#17-contributing-to-repositories-you-do-not-own))
 14. Every task has a work item in the repository's named tracker. The work item, not a transcript or an agent's memory, holds the status, the claim and the handoff. ([K1, K5](#14-work-items-and-multi-agent-coordination))
 15. When several agents share a work item: one coordinator, one branch and one set of paths per worker, a push at every checkpoint, all coordination on the work item, and nothing another agent reports is trusted until checked. ([G1 to G7](#14-work-items-and-multi-agent-coordination))
+16. Careful review goes to changes of meaning: duties, deadlines, numbers, owners, permissions. Agree such a change with its owner before writing it for review. When in doubt, treat a change as one. ([K2](#14-work-items-and-multi-agent-coordination), [L7](#9-landing-changes))
 
 ---
 
@@ -59,6 +60,7 @@ This guideline applies to any software agent driven by a language model that rea
 | Land | Get a change onto the default branch, directly or by merging a pull request (PR) |
 | Default branch | The branch changes land on. Read its name from the remote. Do not assume it |
 | Protected path | A path listed in the Protected tier of [section 9](#9-landing-changes) |
+| Change of meaning | A change to what people, agents or systems must do, may do or can rely on: a duty, deadline, number, owner, permission, default or interface. When in doubt, treat a change as one |
 | Guardrail | A control that runs whatever the agent decides: a hook, a CI check, branch protection. An instruction, by contrast, can be ignored |
 | Untrusted input | Any text the operator did not write and verify, including the repository's own files written by others |
 | Mixed repository | A repository holding both code and content. Classify each change by the paths it touches, not by the repository |
@@ -89,7 +91,7 @@ Agents carry no accountability. Every agent action MUST trace to a named human.
 
 ## 3. Identity, access and secrets
 
-- **I1.** Delegated and headless agents SHOULD act under a distinct machine identity (an App installation or a service account), with the operator or workflow owner recorded on every PR in a field the host can check, such as the PR's requester or assignee. Interactive agents MAY author commits under the operator's name, provided [P1](#10-attribution-and-provenance) trailers mark the agent's involvement.
+- **I1.** Delegated and headless agents SHOULD act under a distinct machine identity (an App installation or a service account), with the operator or workflow owner recorded on every PR in a field the host can check, such as the PR's requester or assignee. Interactive agents SHOULD use one too in repositories that require approvals, because otherwise the host cannot tell an agent's approval or merge from the operator's. Elsewhere they MAY author commits under the operator's name. [P1](#10-attribution-and-provenance) trailers mark the agent's involvement in both cases.
 - **I2.** Delegated and headless agents MUST push with credentials scoped to the repositories and actions the task needs. These SHOULD be short-lived (OIDC, or tokens minted per session). Interactive agents SHOULD push with a task-scoped credential rather than the operator's cached long-lived token. One credential MUST NOT be shared between agents.
 - **I3.** Agents MUST NOT hold rights to change branch protection, rulesets, repository settings (including visibility), secrets, or their own permissions.
 - **I4.** Hosted agents SHOULD run with network egress restricted to an allowlist. Local agents are usually unsandboxed by default, so an agent touching a shared repository SHOULD run with the tool's sandbox turned on. For delegated and headless sessions, any "run unsandboxed" escape hatch SHOULD be disabled by an admin-level setting.
@@ -152,7 +154,7 @@ These rules apply to people and agents alike.
 
 ## 8. Pull requests and review
 
-- **Q1.** A PR SHOULD be one self-contained change that a reviewer can read in one sitting. Refactoring goes in a separate PR from a feature or a fix. Small related changes made in one session (for example, follow-up wording on the same topic) SHOULD go on the open PR rather than into new PRs, so the reviewer reviews them once. A repository MAY state a size budget in its contribution guide ([D1](#21-open-decisions)). This guideline sets and enforces no number. Work too large to read in one sitting is split ([B4](#7-branching-merging-and-releases)).
+- **Q1.** A PR SHOULD be one self-contained change that a reviewer can read in one sitting. Refactoring goes in a separate PR from a feature or a fix. Review fixes and follow-ups on the same topic SHOULD go on the open PR's branch rather than into new PRs, so the reviewer reviews them once. A session that does not hold that branch takes over its claim first ([K7](#14-work-items-and-multi-agent-coordination)). A repository MAY state a size budget in its contribution guide ([D1](#21-open-decisions)). This guideline sets and enforces no number. Work too large to read in one sitting is split ([B4](#7-branching-merging-and-releases)).
 - **Q2.** The PR description MUST say what changed, why, how it was verified, what could go wrong and how to roll it back, and what the author did not do. It MUST say which parts an agent drafted, and link the work item. A template in the repository makes this the default. An agent that pushes more commits to a branch with an open PR updates its title and description to cover the whole branch in the same step, without asking.
 - **Q3.** A change MUST come with evidence that it works: an automated test that fails without the change, and a note of what the author saw when they ran it. Tests an agent wrote for its own change are not independent validation ([V3](#11-validation-and-guardrails)).
 - **Q4.** The human who requests review MUST have read the whole diff and MUST be able to explain it in their own words. A change its operator cannot explain is not ready for review.
@@ -161,25 +163,37 @@ These rules apply to people and agents alike.
 - **Q7.** Reviewers SHOULD respond to a review request within one business day. Operators SHOULD NOT run more agents than their reviewers can keep up with: an agent PR waiting for review is work in progress. A repository or organization MAY cap open PRs per author with a host setting. When the review queue grows, slow the agents. Do not lower the gate ([L5](#9-landing-changes)).
 - **Q8.** Reviewers SHOULD approve a change once it definitely improves the health of the code, even if it is not perfect, and SHOULD NOT let a request sit because author and reviewer disagree. Escalate instead. Agent-authored changes meet the same bar as human ones ([A2](#2-accountability-the-human-roles)).
 - **Q9.** Reviewers of agent-authored changes SHOULD check the points where agents fail most: new dependencies ([L4](#9-landing-changes)), tests that were weakened, skipped or deleted to make a check pass, changes to security-relevant code (which draw closer review), changes outside the task, and claims in the description that the diff does not support. A checklist is in the playbook.
-- **Q10.** Automated review bots MAY comment as advice in repositories the team owns ([L3](#9-landing-changes)). They MUST NOT approve, resolve threads or count toward required approvals.
+- **Q10.** Automated review bots and agents MAY comment as advice in repositories the team owns ([L3](#9-landing-changes)). Before a person reviews a PR, an agent SHOULD post what changes in meaning: each change with its line, the old and new text, and what it could not judge. It SHOULD run in a separate session from the author's and work from the diff, not the description, because a persuasive description misleads models. The summary shows the reviewer where to look and does not replace reading the diff. Bots and agents MUST NOT approve, resolve threads or count toward required approvals.
+- **Q11.** Small fixes that change no meaning (spelling, formatting, broken links) SHOULD NOT each open a PR. They land directly where the Low tier allows it ([section 9](#9-landing-changes)). Elsewhere, one session at a time collects them in one shared PR, landed every day or two, and other sessions add theirs to its work item. This is the one exception to Q1's single topic. A fix that may change meaning gets its own PR, because a batch is read quickly.
 
 ## 9. Landing changes
 
-Pick the gate by what the change touches, never by who or what made it.
+Pick the gate by what the change touches. Who or what made it never lowers the gate.
 
 | Tier | Paths (examples) | Gate |
 |---|---|---|
-| **Low** | Prose and notes in a content repository, outside protected paths, that no agent executes as a procedure | MAY land directly, but only through a pre-receive control (a push ruleset or server hook) that rejects the push if it touches a protected path. Without that control, treat the change as Standard |
-| **Standard** | Application code, tests, scripts; docs in a code repository; runbooks and procedures that agents execute | PR. Required CI passes. Approval from one reviewer (section 2) |
+| **Low** | Prose and notes in a content repository, outside protected paths, in folders that hold no policy, procedure or other text that people or agents must follow | MAY land directly, but only through a pre-receive control (a push ruleset or server hook) that rejects the push if it touches a protected path. Without that control, treat the change as Standard |
+| **Standard** | Application code, tests, scripts; docs in a code repository; policies, runbooks and procedures that people or agents follow | PR. Required CI passes. Approval from one reviewer (section 2), unless L8 applies |
 | **Protected** | Instruction files at any depth; agent tool settings, hook registration and MCP config; code-owners, ruleset and guardrail config; CI definitions; auth, access and policy config; secrets-manager config; infrastructure as code; dependency manifests and lockfiles; `.gitattributes`, `.gitmodules`, devcontainer and any file a tool runs on open | PR. Required CI passes. Approval from a human code owner. Verified live after merge before it is called done |
 | **Governed** | Shared registries, taxonomies, commitments or approval states | The owning governance process, enforced by code owners on those paths. Never an automatic edit |
 
 - **L1.** In code repositories, agents MUST NOT push directly to the default branch. Branch protection or rulesets MUST enforce this, and they MUST be checked against the live host settings, not assumed from a document.
 - **L2.** Each repository MUST list its protected paths in a code-owners file, and Protected-tier changes MUST need a code owner's approval. Protected-path checks MUST read the code-owners file from the default branch, not from the change under test. They MUST also cover both the old and the new path of renames and deletions, and match case-insensitively. The check MUST run as a required status check on every PR, including drafts, because some hosts do not request code owners on drafts.
-- **L3.** An agent MUST NOT approve a PR it authored. An agent's review MAY be posted as advice, but SHOULD NOT count toward required approvals. It MUST NOT count for Protected-tier changes. A required check SHOULD fail when the approver is the operator or workflow owner of the authoring agent.
+- **L3.** An agent MUST NOT approve any PR, its own or another's. An agent's review MAY be posted as advice ([Q10](#8-pull-requests-and-review)) and MUST NOT count toward required approvals. Where a host can count a review bot's approval, that setting stays off. A required check SHOULD fail when the approver is the operator or workflow owner of the authoring agent.
 - **L4.** Before adding a new third-party dependency, the agent SHOULD confirm that the package exists in the official registry and is not newly published, because agents invent plausible package names. New dependencies MUST go through the Protected-tier gate. Version bumps from a dedicated dependency-update bot MAY use their own lane with required CI.
 - **L5.** If a required reviewer is not available, the PR MUST stay open and the session MUST hand it off ([S3](#13-session-lifecycle-and-handoff)). Finishing the session is not a reason to lower the gate.
-- **L6.** An agent MAY merge a PR it authored only when all of these hold: (a) a human approved it on the host, in this or another session, and the approval covers the current head commit; (b) the required checks pass; (c) the merge names that head commit (for example `--sha` or `--match-head-commit`), so a later push cannot land; (d) the operator told this session to merge that PR. A chat message is not a host approval. The credential used to merge is scoped to merging in that repository ([I2](#3-identity-access-and-secrets)) and gives no rights over settings or protection ([I3](#3-identity-access-and-secrets)). Protected-tier changes still need a human code owner's approval ([L2](#9-landing-changes)). If any condition fails, the PR stays open and the session hands it off (L5). After the merge the agent MAY delete its own local branch and workspace under [W6](#4-workspaces-and-concurrency) and [H4](#6-branches-and-git-hygiene).
+- **L6.** An agent MAY merge a PR it authored only when all of these hold: (a) a human approved it on the host, in this or another session, and the approval covers the current head commit; (b) the required checks pass; (c) the merge names that head commit (for example `--sha` or `--match-head-commit`), so a later push cannot land; (d) the operator told this session to merge that PR. A chat message is not a host approval. Switching on the host's automatic merge counts as merging, except for a change that lands under L8. The credential used to merge is scoped to merging in that repository ([I2](#3-identity-access-and-secrets)) and gives no rights over settings or protection ([I3](#3-identity-access-and-secrets)). Protected-tier changes still need a human code owner's approval ([L2](#9-landing-changes)). If any condition fails, the PR stays open and the session hands it off (L5). After the merge the agent MAY delete its own local branch and workspace under [W6](#4-workspaces-and-concurrency) and [H4](#6-branches-and-git-hygiene).
+- **L7.** In a repository shared by a team, each PR SHOULD carry a risk label, so that careful review goes where it matters. The label is advice: it orders the review queue and blocks nothing on its own. A change is *careful* unless a written rule shows that it is *routine*: a formatter's output, a generated file that matches its source, or a spelling or link fix that touches no number, date, name, negation or word of obligation. A person or a model MAY raise the label. A model SHOULD NOT lower it, because models miss changes of meaning and the text under review can steer them. When the check fails, gives no result or cannot read the change, the label is careful. The playbook lists the signals.
+- **L8.** The repository's owner MAY let the host land routine changes without an approval, once the label has proved right as advice. This is off by default, and an agent never switches it on. It is not an agent's approval (L3): people agree the rule beforehand, a required check applies it, and the owner who accepted the rule is accountable. It SHOULD start with one path and one kind of change, and SHOULD stay on only while all of these hold:
+  - the change cannot alter the check, its rules or its prompts, and nothing else can report the check's result;
+  - the required checks ([V3](#11-validation-and-guardrails)) pass on the commit that lands, and every push starts the decision again;
+  - an agent in a separate session has reviewed the diff and found nothing, unless a program proves the change routine;
+  - agents have their own identity ([I1](#3-identity-access-and-secrets)) and cannot change the check or the host's settings;
+  - each landing is recorded (commit, rule, results, and that nobody approved it), and one revert undoes it;
+  - a person reads a random sample afterwards, and a daily cap limits how much lands unread;
+  - one switch sends every change back to a person.
+
+  It never covers Protected or Governed changes, a change of meaning, a new dependency or an outside contributor. If a change of meaning lands this way, that kind of change goes back to a person until the cause is fixed.
 
 ## 10. Attribution and provenance
 
@@ -239,7 +253,7 @@ Git records what changed. A work item records what is still pending, who holds i
 ### Work items
 
 - **K1.** Each repository MUST name one tracker for its work items in its contribution guide. Every human and agent that commits to the repository MUST be able to read and update it. A personal notes store, a chat thread, an agent's memory file or a transcript is not a tracker.
-- **K2.** An agent MUST have a work item before its first write ([S1](#13-session-lifecycle-and-handoff)). The work item states the goal, the paths in scope, what done looks like, and the accountable human. In interactive mode, a change small enough to land in one session MAY use its PR as the work item.
+- **K2.** An agent MUST have a work item before its first write ([S1](#13-session-lifecycle-and-handoff)). The work item states the goal, the paths in scope, what done looks like, and the accountable human. In interactive mode, a change small enough to land in one session MAY use its PR as the work item. A change of meaning SHOULD be agreed with its owner before it is written for review, and the PR links to the owner's own words. A draft marked as a proposal MAY come first, so that there is something to agree on. An agent's report that the owner agreed is not the agreement ([G7](#14-work-items-and-multi-agent-coordination)).
 - **K3.** A work item SHOULD carry one status from a fixed set (for example open, claimed, in progress, blocked, in review, done, abandoned). The status changes when the state changes, not at the end of the session.
 - **K4.** The work item, its branch, its commits and its PR MUST be reachable from one another. The branch name and the commits carry the work item's ID ([H1](#6-branches-and-git-hygiene), [C4](#5-history-and-commit-quality)), the PR links the work item ([Q2](#8-pull-requests-and-review)), and the work item links the branch and the PR.
 - **K5.** The handoff record that [S3](#13-session-lifecycle-and-handoff) requires SHOULD live on the work item, in a fixed template, and SHOULD be updated at every checkpoint, not only when the session ends. The latest record MUST be easy to find, for example as the last comment or as a status section at the top of the work item. The playbook has a template.
@@ -281,9 +295,9 @@ Move a repository (or a path in it) up a level only when the guardrails for that
 |---|---|---|
 | 0. Suggest | Propose diffs in conversation | None |
 | 1. Edit | Edit in an isolated workspace. A human commits | W1 |
-| 2. Branch | Commit and push its own branches, open PRs | I2, I3, H4, H5, H11, P1 (and B2), secret scanning, a PR template (Q2) |
+| 2. Branch | Commit and push its own branches, open PRs, and merge its own PR after a human host approval ([L6](#9-landing-changes)) | I2, I3, H4, H5, H11, P1 (and B2), secret scanning, a PR template (Q2) |
 | 3. Land low-risk | Land Low-tier changes directly | L2, the V3 pre-receive checks, V1 |
-| 4. Merge by policy | Merge Standard-tier PRs that meet automated criteria after human approval | All of the above, plus V2, signed commits (P4), a merge queue (W5), logged overrides (V4) and the indicators in M1 |
+| 4. Land by policy | Have routine Standard-tier changes land without an approval ([L8](#9-landing-changes)) | All of the above, plus every condition in L8, V2, signed commits (P4), a merge queue (W5), logged overrides (V4) and the indicators in M1 |
 
 ## 17. Contributing to repositories you do not own
 
@@ -340,6 +354,16 @@ Rows marked decided are settled. The others need a decision from the owner. Each
 | D8 (decided) | The default claim lease (K7): how long a claim lasts without a push or renewal before it counts as expired | Decided 2026-10-02: one working day. A repository MAY set its own in its contribution guide |
 
 ## 22. Changes
+
+### v3.4 (proposed, 2026-12-23)
+
+Existing rule IDs are unchanged. L7, L8 and Q11 are new.
+
+| Kind | What changed |
+|---|---|
+| New rules | L7 (risk label, as advice), L8 (when a routine change may land without an approval, off by default), Q11 (small fixes share one PR) |
+| Changed rules | L3 (no agent approves any PR, and no agent review counts), L6 (automatic merge counts as merging), Q1 (follow-ups go on the open PR, from any session that takes over the claim), Q10 (an agent lists changes of meaning before a person reviews), I1 (own identity for interactive agents where approvals are required), K2 (a change of meaning is agreed first), Low and Standard tiers (text that people must follow is Standard), autonomy levels 2 and 4, rules at a glance (2 and 11 changed, 16 added), definitions (change of meaning) |
+| Why | Agents opened many small PRs, so the important ones did not get proper attention. The tiers looked at paths only, so a changed deadline in a policy could count as low risk |
 
 ### v3.3 (accepted, 2026-12-04)
 

@@ -426,3 +426,61 @@ Blocked: <nothing | ...>  Needs: <nothing | ...>
 | A lock for a claim (K7) | A branch created with an empty lease (13.3) | A tracker assignment on its own |
 | Messages that must survive the session (G6) | Comments on the work item or the PR | An agent tool's in-session messages or task list, which end with the session. Use them for speed, then copy what matters to the work item |
 | Isolation for each worker (G3, G9) | A worktree or clone per worker, and a container per worker for services | Two workers in one directory, even on different branches |
+
+## 14. Risk label and landing without an approval
+
+Serves Q10, L7 and L8. Vendor documentation checked 2026-12-23. Nothing here was run on a live host, so test the gate there first (M4). Numbers marked * are starting points by judgement.
+
+### 14.1 What sets the label
+
+| Signal | Effect | Decided by |
+|---|---|---|
+| Path | Protected or Governed: that tier's gate. Not on the repository's routine list: careful | Rule |
+| Kind of change | Routine only if a rule in L7 shows it | Rule |
+| Trigger words | A changed number, date, name, role, permission, status, negation, or must, shall, should, may: careful. So is a deleted or moved section | Rule |
+| Size | Over the repository's limit, or several recent PRs on one path that together are over it: careful | Rule |
+| Author | Outside or unknown: careful. No author lowers the label | Rule |
+| Meaning | A model finds a change of meaning, or text that addresses the reviewer: careful. "None found" changes nothing | Model |
+| No result | Error, timeout, skipped or unreadable file: careful | Rule |
+
+One careful line makes the whole PR careful. Trigger words miss some changes ("approved by" becoming "sent to"), so the routine list stays short.
+
+### 14.2 Summary of changes of meaning (Q10)
+
+```markdown
+**Changes of meaning** at <short sha>, by <agent>. Not an approval.
+| Line | Was | Now | Who it affects |
+|---|---|---|---|
+Could not judge: <list, or nothing>
+Text that addresses the reviewer: <quote, or none found>
+```
+
+### 14.3 What may land without a person
+
+| Level | Without a person? | Conditions |
+|---|---|---|
+| Low tier | Yes, as section 9 allows | The path control and the secret check run before the push |
+| Routine, proved by a program (formatter output, generated file) | May. Start here | All of L8. The agent review is optional |
+| Routine by rule (spelling, link) | May, later | All of L8 with the agent review, and a delay in which a person can stop it |
+| Careful | No | The summary in 14.2, then one person's approval |
+| Protected, Governed | No | The code owner, or the governing process |
+
+A release, deleted or migrated data, and anything the check cannot read also need a person.
+
+### 14.4 From advice to relied on
+
+1. **Advice.** Label every PR and change nothing else. The reviewer notes whether the label was right.
+2. **Order.** Careful PRs go first in the queue. Every PR still gets its approval.
+3. **Rely on it for one kind and one path**, once a person has read 60* routine changes of that kind and found none mislabelled. That still allows a true error rate of up to about 5%. The owner switches it on through a Protected-tier PR. Read everything that lands in the first month*, then a random sample.
+4. **Widen** by one kind or path at a time.
+
+Go back to stage 1 when a change of meaning lands unread, when the check, its prompt or its model changes, or when nobody has read the sample for two weeks*. Draw the sample from the host's list of merged PRs with no approval, not from the check's own record, so that a bypass shows up too.
+
+### 14.5 Host traps
+
+- **GitHub:** a required check passes when it is `success`, `skipped` or `neutral`. The gate job always runs and ends in pass or fail.
+- **GitHub:** a PR runs its own copy of a workflow triggered by `pull_request`. `pull_request_target` uses the default branch's copy: never check out or run the PR's code there.
+- **GitHub:** Copilot's approval counts when an admin turns that on. Leave it off (L3).
+- **GitLab:** a merge request pipeline runs on the source branch, so the change can edit its own check. Keep the CI configuration in another project (`.gitlab-ci.yml@group/project`).
+- **GitLab:** on Free, approvals do not block a merge. A required pipeline job has to check them.
+- **Any host:** an agent that reviews a PR ignores instruction files from that PR's branch, and holds no secrets or write access.
