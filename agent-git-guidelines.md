@@ -1,7 +1,7 @@
 ---
 title: Git guidelines for teams of AI agents and humans
 created: 2026-09-19
-updated: 2026-12-23
+updated: 2026-12-30
 tags:
   - ai
   - guideline
@@ -11,7 +11,7 @@ source: First written 2026-09-19 (v1), revised 2026-09-25 (v2), accepted 2026-10
 
 # Git guidelines for teams of AI agents and humans
 
-**Status:** v3.4 accepted 2026-12-23: risk labels (L7), landing routine changes without an approval (L8), one shared PR for small fixes (Q11), changes of meaning agreed first (K2) ([section 22](#22-changes)). v3.3 accepted 2026-12-04: rule 1, W1 and Q1 say a session reuses one workspace and batches small related changes into the open PR ([section 22](#22-changes)). v3.2 accepted 2026-12-03: adds O6 on auto-commit allowlists ([section 22](#22-changes)). v3.1 proposed 2026-10-24: L6 lets an agent merge after a human host approval ([section 22](#22-changes)). v3 accepted 2026-10-02: adds [section 14](#14-work-items-and-multi-agent-coordination) on work items and multi-agent coordination. All open decisions settled (D8 decided 2026-10-02). v2 accepted 2026-10-01 (v2 draft: 2026-09-25, v1: 2026-09-19). Vendor-neutral: it names capabilities, not products.
+**Status:** v3.5 accepted 2026-12-30: deleting a merged source branch is part of the merge (H4) ([section 22](#22-changes)). v3.4 accepted 2026-12-23: risk labels (L7), landing routine changes without an approval (L8), one shared PR for small fixes (Q11), changes of meaning agreed first (K2) ([section 22](#22-changes)). v3.3 accepted 2026-12-04: rule 1, W1 and Q1 say a session reuses one workspace and batches small related changes into the open PR ([section 22](#22-changes)). v3.2 accepted 2026-12-03: adds O6 on auto-commit allowlists ([section 22](#22-changes)). v3.1 proposed 2026-10-24: L6 lets an agent merge after a human host approval ([section 22](#22-changes)). v3 accepted 2026-10-02: adds [section 14](#14-work-items-and-multi-agent-coordination) on work items and multi-agent coordination. All open decisions settled (D8 decided 2026-10-02). v2 accepted 2026-10-01 (v2 draft: 2026-09-25, v1: 2026-09-19). Vendor-neutral: it names capabilities, not products.
 **Evidence:** every rule ID below maps to its sources in [`agent-git-guidelines-research.md`](./agent-git-guidelines-research.md#rule-to-source-map).
 **Practice guide:** templates, tested commands, configuration and host settings are in [`agent-git-playbook.md`](./agent-git-playbook.md). That guide names products. This document does not.
 **Keywords:** MUST, MUST NOT, SHOULD, SHOULD NOT and MAY follow RFC 2119 and RFC 8174. A MUST is achievable today with common Git hosting and agent tooling. A SHOULD may be skipped only with a recorded reason.
@@ -133,6 +133,8 @@ These rules apply to people and agents alike.
   - anything that discards or hides commits: `branch -D`, `update-ref -d`, `reflog expire`, `gc --prune=now`, `worktree remove --force`, and any rewrite of history that has been pushed (`commit --amend`, `rebase`, `filter-repo`, `filter-branch`);
   - anything that rewrites or deletes remote refs: any force-push, `push --delete`, `push :<ref>` and `push --mirror`;
   - anything that skips a check: `--no-verify`, `-c core.hooksPath=...`, `--no-gpg-sign` where the repository requires signed commits, and the flags and environment variables that turn a guardrail off.
+
+  Deleting a merged source branch is part of the merge and needs no further approval, when all of these hold: (a) the operator told this session to merge that PR ([L6](#9-landing-changes)); (b) the host shows the PR as merged; (c) the branch, on the remote and locally, still points at the head commit that was merged; (d) it is not the default branch, a release branch or the base of another open PR. This covers `push --delete` and `branch -D` for that branch only.
 
   Approval MUST NOT be granted through a persistent "always allow" rule. An approved force-push MUST name the expected commit (`--force-with-lease=<ref>:<sha>`) and SHOULD add `--force-if-includes`. A history rewrite SHOULD be tried first on a disposable clone.
 - **H5.** Agents MUST NOT push to a branch another person or agent owns. Branch rules MUST dismiss stale approvals when new commits are pushed, and MUST require approval of the most recent push.
@@ -354,6 +356,15 @@ Rows marked decided are settled. The others need a decision from the owner. Each
 | D8 (decided) | The default claim lease (K7): how long a claim lasts without a push or renewal before it counts as expired | Decided 2026-10-02: one working day. A repository MAY set its own in its contribution guide |
 
 ## 22. Changes
+
+### v3.5 (accepted, 2026-12-30)
+
+Rule IDs are unchanged.
+
+| Kind | What changed |
+|---|---|
+| Changed rules | H4 (deleting the source branch of a PR the session was told to merge needs no second approval, under four conditions) |
+| Why | A squash merge leaves the branch unmerged in Git's eyes, so cleaning up needs `branch -D` and `push --delete`. Asking again for each one added a question and no safety, because the merged commit is on the host |
 
 ### v3.4 (accepted, 2026-12-23)
 
