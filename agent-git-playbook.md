@@ -173,6 +173,7 @@ Serves H4. Use the left column freely. The right column needs explicit human app
 | Check for conflicts first | `git merge-tree --write-tree <ours> <theirs>` (exit 1 means conflicts. It touches no file and no index) | Resolving with `-X ours`, `-X theirs` or `checkout --ours .` without review |
 | Fold a fixup into its commit, before pushing | `git commit --fixup=<sha>`, then `GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash "$DEF"` | The same on a pushed branch. `git filter-repo`, `git filter-branch` |
 | Delete a merged local branch | `git branch -d <name>` (refuses if unmerged) | `git branch -D <name>`, `git update-ref -d` |
+| Delete the source branch after an approved merge | `git push origin --delete <name>` and `git branch -D <name>`, only under the conditions in H4 | The same on any other branch |
 | Remove a finished worktree | `git worktree remove <path>` (refuses if dirty) | `git worktree remove --force` |
 | Publish a branch | `git push -u origin <branch>` | Any force-push, `git push --delete`, `git push :<ref>`, `git push --mirror` |
 | Replace a pushed branch, after approval | `git push --force-with-lease=<ref>:<sha> --force-if-includes` | Bare `--force`. Bare `--force-with-lease` |
