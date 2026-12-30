@@ -11,7 +11,7 @@ source: First written 2026-09-19 (v1), revised 2026-09-25 (v2), accepted 2026-10
 
 # Git guidelines for teams of AI agents and humans
 
-**Status:** v3.5 proposed 2026-12-30: deleting a merged source branch is part of the merge (H4) ([section 22](#22-changes)). v3.4 accepted 2026-12-23: risk labels (L7), landing routine changes without an approval (L8), one shared PR for small fixes (Q11), changes of meaning agreed first (K2) ([section 22](#22-changes)). v3.3 accepted 2026-12-04: rule 1, W1 and Q1 say a session reuses one workspace and batches small related changes into the open PR ([section 22](#22-changes)). v3.2 accepted 2026-12-03: adds O6 on auto-commit allowlists ([section 22](#22-changes)). v3.1 proposed 2026-10-24: L6 lets an agent merge after a human host approval ([section 22](#22-changes)). v3 accepted 2026-10-02: adds [section 14](#14-work-items-and-multi-agent-coordination) on work items and multi-agent coordination. All open decisions settled (D8 decided 2026-10-02). v2 accepted 2026-10-01 (v2 draft: 2026-09-25, v1: 2026-09-19). Vendor-neutral: it names capabilities, not products.
+**Status:** v3.5 accepted 2026-12-30: deleting a merged source branch is part of the merge (H4) ([section 22](#22-changes)). v3.4 accepted 2026-12-23: risk labels (L7), landing routine changes without an approval (L8), one shared PR for small fixes (Q11), changes of meaning agreed first (K2) ([section 22](#22-changes)). v3.3 accepted 2026-12-04: rule 1, W1 and Q1 say a session reuses one workspace and batches small related changes into the open PR ([section 22](#22-changes)). v3.2 accepted 2026-12-03: adds O6 on auto-commit allowlists ([section 22](#22-changes)). v3.1 proposed 2026-10-24: L6 lets an agent merge after a human host approval ([section 22](#22-changes)). v3 accepted 2026-10-02: adds [section 14](#14-work-items-and-multi-agent-coordination) on work items and multi-agent coordination. All open decisions settled (D8 decided 2026-10-02). v2 accepted 2026-10-01 (v2 draft: 2026-09-25, v1: 2026-09-19). Vendor-neutral: it names capabilities, not products.
 **Evidence:** every rule ID below maps to its sources in [`agent-git-guidelines-research.md`](./agent-git-guidelines-research.md#rule-to-source-map).
 **Practice guide:** templates, tested commands, configuration and host settings are in [`agent-git-playbook.md`](./agent-git-playbook.md). That guide names products. This document does not.
 **Keywords:** MUST, MUST NOT, SHOULD, SHOULD NOT and MAY follow RFC 2119 and RFC 8174. A MUST is achievable today with common Git hosting and agent tooling. A SHOULD may be skipped only with a recorded reason.
@@ -357,7 +357,7 @@ Rows marked decided are settled. The others need a decision from the owner. Each
 
 ## 22. Changes
 
-### v3.5 (proposed, 2026-12-30)
+### v3.5 (accepted, 2026-12-30)
 
 Rule IDs are unchanged.
 
