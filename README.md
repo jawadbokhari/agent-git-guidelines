@@ -21,9 +21,12 @@ Link the policy from the repository's contribution guide or agent instruction fi
 
 ```markdown
 ## Git policy
-This repository follows the [agent Git guidelines](https://github.com/jawadbokhari/agent-git-guidelines/blob/main/agent-git-guidelines.md) v3.5.
+This repository follows the latest accepted version of the [agent Git guidelines](https://github.com/jawadbokhari/agent-git-guidelines/blob/main/agent-git-guidelines.md).
+Exceptions last checked against: v<version>. Before the first Git write in a session, compare this with the version in the [guidelines README](https://github.com/jawadbokhari/agent-git-guidelines#readme). If the README is newer, follow the newer rules, read section 22 (Changes), and update the exceptions and this version in your next pull request. If an exception no longer fits, ask the repository owner.
 Exceptions: <rule>: <reason>.
 ```
+
+Following the latest version means a rule change applies without a review in each repository. If you do not control this policy, name a fixed version instead and move to a newer one on purpose. Agents read their instruction file first, so point to this section from it (for example `AGENTS.md`).
 
 ## Review
 
